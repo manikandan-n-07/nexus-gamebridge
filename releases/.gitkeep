@@ -1,0 +1,2 @@
+# Compiled release artifacts (APKs, Windows EXEs, Inno Setup installer, offline portable ZIP)
+# are placed here by scripts/build-all.ps1 and published to GitHub Releases.

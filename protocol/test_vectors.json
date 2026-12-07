@@ -1,0 +1,21 @@
+{
+  "protocol": "NXGB-v1",
+  "magic_u16_le": "0x4E58",
+  "plaintext_frame_bytes": 40,
+  "encrypted_frame_bytes": 56,
+  "crc32c_check_input": "123456789",
+  "crc32c_check_expected": "0xE3069283",
+  "ports": {
+    "wifi_udp": 48720,
+    "wifi_discovery_udp": 48721,
+    "usb_adb_tcp": 48722
+  },
+  "bluetooth_spp_uuid": "7a4b9c20-6f3d-4e1a-9b80-4e5847420001",
+  "rfc8439_aead_vector": {
+    "key_hex": "808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f",
+    "nonce_hex": "070000004041424344454647",
+    "aad_hex": "50515253c0c1c2c3c4c5c6c7",
+    "plaintext_ascii": "Ladies and Gentlemen of the class of '99: If I could offer you only one tip for the future, sunscreen would be it.",
+    "expected_tag_hex": "1ae10b594f09e26a7e902ecbd0600691"
+  }
+}

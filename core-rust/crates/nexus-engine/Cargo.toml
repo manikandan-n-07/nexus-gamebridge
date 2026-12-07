@@ -1,0 +1,14 @@
+[package]
+name = "nexus-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Windows virtual controller host engine for NEXUS GAMEBRIDGE (Wi-Fi UDP, USB ADB/Tethering, Bluetooth RFCOMM, ViGEmBus)"
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+nexus-protocol = { path = "../nexus-protocol" }
+nexus-core = { path = "../nexus-core" }
+qrcode.workspace = true

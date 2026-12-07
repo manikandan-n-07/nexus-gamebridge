@@ -1,0 +1,39 @@
+name: NEXUS GAMEBRIDGE CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  rust-and-protocol:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build native-cpp
+        run: |
+          cmake -S native-cpp -B native-cpp/build
+          cmake --build native-cpp/build --config Release
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Run Rust unit tests
+        working-directory: core-rust
+        run: cargo test --workspace
+      - name: Run Python protocol verification
+        run: python tests/protocol_cross_verify.py
+
+  android-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.3.1
+      - name: Run Android unit tests and build Debug APK
+        working-directory: android
+        run: gradle testDebugUnitTest assembleDebug --no-daemon

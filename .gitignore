@@ -1,0 +1,24 @@
+# Build & Intermediate Outputs
+core-rust/target/
+core-rust/.cargo/config.toml
+native-cpp/build/
+windows/build/
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+android/nexus-release.jks
+releases/offline-bundle/
+releases/*.exe
+releases/*.apk
+releases/*.zip
+*.obj
+*.o
+*.a
+*.ilk
+*.pdb
+*.log
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

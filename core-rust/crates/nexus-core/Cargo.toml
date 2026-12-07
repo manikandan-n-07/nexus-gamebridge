@@ -1,0 +1,9 @@
+[package]
+name = "nexus-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Controller calibration, mapping, profile engine, watchdog, and diagnostics for NEXUS GAMEBRIDGE"
+
+[dependencies]
+nexus-protocol = { path = "../nexus-protocol" }
