@@ -6,10 +6,14 @@ import json
 import math
 import os
 import struct
+import sys
 import unittest
 import zipfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+CI_MODE = "--ci" in sys.argv
+if CI_MODE:
+    sys.argv.remove("--ci")
 
 
 def crc32c(data: bytes) -> int:
@@ -75,9 +79,19 @@ class NexusProtocolVerificationTests(unittest.TestCase):
 
     def test_windows_and_rust_artifacts_exist_and_valid(self):
         exe_main = os.path.join(ROOT, "windows", "build", "nexus-gamebridge.exe")
+        if not os.path.exists(exe_main):
+            exe_main = os.path.join(ROOT, "windows", "build", "Release", "nexus-gamebridge.exe")
         exe_test = os.path.join(ROOT, "windows", "build", "nexus-controller-tester.exe")
+        if not os.path.exists(exe_test):
+            exe_test = os.path.join(ROOT, "windows", "build", "Release", "nexus-controller-tester.exe")
+
         cpp_lib = os.path.join(ROOT, "native-cpp", "build", "libnexus_win_native.a")
+        if not os.path.exists(cpp_lib):
+            cpp_lib = os.path.join(ROOT, "native-cpp", "build", "Release", "nexus_win_native.lib")
         rust_lib = os.path.join(ROOT, "core-rust", "target", "release", "libnexus_engine.a")
+        if not os.path.exists(rust_lib):
+            rust_lib = os.path.join(ROOT, "core-rust", "target", "release", "nexus_engine.lib")
+
         for path in [exe_main, exe_test]:
             self.assertTrue(os.path.exists(path), f"Missing {path}")
             with open(path, "rb") as f:
@@ -95,6 +109,8 @@ class NexusProtocolVerificationTests(unittest.TestCase):
             with open(so, "rb") as f:
                 self.assertEqual(f.read(4), b"\x7fELF")
 
+        if CI_MODE:
+            return
         for apk_name in ["NexusGameBridge-debug.apk", "NexusGameBridge-release.apk"]:
             apk_path = os.path.join(ROOT, "releases", apk_name)
             self.assertTrue(os.path.exists(apk_path), f"Missing {apk_path}")
@@ -106,16 +122,20 @@ class NexusProtocolVerificationTests(unittest.TestCase):
                 self.assertIn("lib/armeabi-v7a/libnexus_android_jni.so", names)
 
     def test_releases_installer_and_offline_bundle_present(self):
-        setup_exe = os.path.join(ROOT, "releases", "NexusGameBridge-Setup-1.0.0.exe")
-        bundle_zip = os.path.join(ROOT, "releases", "NexusGameBridge-Offline-Portable-1.0.0.zip")
         drv = os.path.join(ROOT, "drivers", "vigembus", "ViGEmBus_1.22.0_x64_x86_arm64.exe")
         lic = os.path.join(ROOT, "drivers", "vigembus", "LICENSE")
-        for p in [setup_exe, bundle_zip, drv, lic]:
+        self.assertTrue(os.path.exists(drv))
+        self.assertTrue(os.path.exists(lic))
+        with open(lic, "r", encoding="utf-8") as f:
+            self.assertIn("BSD 3-Clause License", f.read())
+        if CI_MODE:
+            return
+        setup_exe = os.path.join(ROOT, "releases", "NexusGameBridge-Setup-1.0.0.exe")
+        bundle_zip = os.path.join(ROOT, "releases", "NexusGameBridge-Offline-Portable-1.0.0.zip")
+        for p in [setup_exe, bundle_zip]:
             self.assertTrue(os.path.exists(p), f"Missing {p}")
         with open(setup_exe, "rb") as f:
             self.assertEqual(f.read(2), b"MZ")
-        with open(lic, "r", encoding="utf-8") as f:
-            self.assertIn("BSD 3-Clause License", f.read())
 
 
 if __name__ == "__main__":

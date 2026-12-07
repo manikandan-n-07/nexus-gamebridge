@@ -11,17 +11,26 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build native-cpp
+      - name: Build and test native-cpp
         run: |
           cmake -S native-cpp -B native-cpp/build
           cmake --build native-cpp/build --config Release
+          native-cpp\build\Release\native_cpp_test.exe
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
-      - name: Run Rust unit tests
+      - name: Build Rust staticlib and run Rust unit & integration tests
         working-directory: core-rust
-        run: cargo test --workspace
-      - name: Run Python protocol verification
-        run: python tests/protocol_cross_verify.py
+        env:
+          RUSTFLAGS: -L native=${{ github.workspace }}\native-cpp\build\Release
+        run: |
+          cargo build --release -p nexus-engine
+          cargo test --workspace
+      - name: Build Windows desktop executables
+        run: |
+          cmake -S windows -B windows/build
+          cmake --build windows/build --config Release
+      - name: Run Python protocol and binary verification
+        run: python tests/protocol_cross_verify.py --ci
 
   android-build:
     runs-on: ubuntu-latest

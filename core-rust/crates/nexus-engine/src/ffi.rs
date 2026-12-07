@@ -106,7 +106,7 @@ pub struct NativeProcessTelemetry {
 #[link(name = "advapi32")]
 #[link(name = "ole32")]
 #[link(name = "user32")]
-#[link(name = "stdc++")]
+#[cfg_attr(target_env = "gnu", link(name = "stdc++"))]
 extern "C" {
     fn nxgb_vigem_probe_driver(info_buf: *mut c_char, buf_len: i32) -> i32;
     fn nxgb_vigem_open(target_kind: i32, out_error: *mut i32) -> *mut c_void;
