@@ -444,6 +444,7 @@ impl ProfileStorage {
                 }
             }
         }
+        out.sort_by(|a, b| a.id.cmp(&b.id));
         Ok(out)
     }
 

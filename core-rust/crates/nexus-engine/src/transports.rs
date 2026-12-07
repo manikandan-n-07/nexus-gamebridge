@@ -93,7 +93,8 @@ impl NexusEngine {
             .unwrap_or_else(|_| vec![ControllerProfile::default_ps5()]);
         let active_profile = profiles
             .iter()
-            .find(|p| p.mode == ProfileMode::Ps5Gamepad)
+            .find(|p| p.id == "ps5-universal")
+            .or_else(|| profiles.iter().find(|p| p.mode == ProfileMode::Ps5Gamepad))
             .cloned()
             .unwrap_or_else(ControllerProfile::default_ps5);
 
@@ -751,6 +752,7 @@ impl NexusEngine {
             while running.load(Ordering::Acquire) {
                 match listener.accept() {
                     Ok((mut stream, addr)) => {
+                        let _ = stream.set_nonblocking(false);
                         let _ = stream.set_nodelay(true);
                         let _ = stream.set_read_timeout(Some(Duration::from_millis(200)));
                         Self::push_log(&snapshot, format!("USB wired client connected ({addr})"));
@@ -818,7 +820,7 @@ impl NexusEngine {
                         }
                     }
                     Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
-                        thread::sleep(Duration::from_millis(60));
+                        thread::sleep(Duration::from_millis(15));
                     }
                     Err(_) => thread::sleep(Duration::from_millis(120)),
                 }

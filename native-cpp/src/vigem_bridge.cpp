@@ -336,7 +336,13 @@ void* nxgb_vigem_open(int32_t target_kind, int32_t* out_error) {
     VigemWaitDeviceReady wait_req{sizeof(VigemWaitDeviceReady), session->serial};
     ioctl_sync_overlapped(bus, NX_IOCTL_VIGEM_WAIT_DEVICE_READY, &wait_req, sizeof(wait_req), nullptr, 0, 4000);
 
+    // Submit an initial neutral report so Windows XInput PnP immediately completes slot assignment
     if (session->target_kind == NXGB_TARGET_XBOX360) {
+        VigemXusbSubmitReport init_rep{};
+        init_rep.Size = sizeof(init_rep);
+        init_rep.SerialNo = session->serial;
+        ioctl_sync_overlapped(bus, NX_IOCTL_XUSB_SUBMIT_REPORT, &init_rep, sizeof(init_rep), nullptr, 0, 500);
+
         VigemXusbGetUserIndex idx_req{sizeof(VigemXusbGetUserIndex), session->serial, 0xFFFFFFFFu};
         if (ioctl_sync_overlapped(bus, NX_IOCTL_XUSB_GET_USER_INDEX, &idx_req, sizeof(idx_req), &idx_req, sizeof(idx_req))) {
             session->user_index.store(idx_req.UserIndex, std::memory_order_relaxed);
@@ -390,7 +396,18 @@ int32_t nxgb_vigem_poll_rumble(void* handle, uint8_t* low_freq, uint8_t* high_fr
 uint32_t nxgb_vigem_get_user_index(void* handle) {
     if (!handle) return 0xFFFFFFFFu;
     auto* s = static_cast<VigemSession*>(handle);
-    return s->user_index.load(std::memory_order_relaxed);
+    uint32_t cached = s->user_index.load(std::memory_order_relaxed);
+    if (cached >= 4 && s->target_kind == NXGB_TARGET_XBOX360) {
+        VigemXusbGetUserIndex idx_req{sizeof(VigemXusbGetUserIndex), s->serial, 0xFFFFFFFFu};
+        std::lock_guard<std::mutex> lock(s->io_mutex);
+        if (ioctl_sync_overlapped(s->bus, NX_IOCTL_XUSB_GET_USER_INDEX, &idx_req, sizeof(idx_req), &idx_req, sizeof(idx_req), 200)) {
+            if (idx_req.UserIndex < 4) {
+                s->user_index.store(idx_req.UserIndex, std::memory_order_relaxed);
+                return idx_req.UserIndex;
+            }
+        }
+    }
+    return cached;
 }
 
 void nxgb_vigem_close(void* handle) {

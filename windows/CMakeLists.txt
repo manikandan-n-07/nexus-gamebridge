@@ -20,7 +20,7 @@ target_include_directories(nexus-gamebridge PRIVATE
 target_compile_definitions(nexus-gamebridge PRIVATE UNICODE _UNICODE NOMINMAX)
 if (NOT MSVC)
     target_compile_options(nexus-gamebridge PRIVATE -Wall -Wextra -municode)
-    target_link_options(nexus-gamebridge PRIVATE -municode -static-libgcc -static-libstdc++)
+    target_link_options(nexus-gamebridge PRIVATE -municode -static -static-libgcc -static-libstdc++)
 endif()
 target_link_libraries(nexus-gamebridge PRIVATE
     "${RUST_TARGET_DIR}/libnexus_engine.a"
@@ -53,7 +53,7 @@ target_include_directories(nexus-controller-tester PRIVATE
 target_compile_definitions(nexus-controller-tester PRIVATE UNICODE _UNICODE NOMINMAX)
 if (NOT MSVC)
     target_compile_options(nexus-controller-tester PRIVATE -Wall -Wextra -municode)
-    target_link_options(nexus-controller-tester PRIVATE -municode -static-libgcc -static-libstdc++)
+    target_link_options(nexus-controller-tester PRIVATE -municode -static -static-libgcc -static-libstdc++)
 endif()
 target_link_libraries(nexus-controller-tester PRIVATE
     "${NATIVE_CPP_BUILD}/libnexus_win_native.a"

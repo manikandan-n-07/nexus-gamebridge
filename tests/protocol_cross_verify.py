@@ -81,7 +81,10 @@ class NexusProtocolVerificationTests(unittest.TestCase):
         for path in [exe_main, exe_test]:
             self.assertTrue(os.path.exists(path), f"Missing {path}")
             with open(path, "rb") as f:
-                self.assertEqual(f.read(2), b"MZ")
+                data = f.read()
+            self.assertEqual(data[:2], b"MZ")
+            self.assertNotIn(b"libwinpthread-1.dll", data, f"Dynamic libwinpthread dependency found in {path}")
+            self.assertNotIn(b"libstdc++-6.dll", data, f"Dynamic libstdc++ dependency found in {path}")
         self.assertTrue(os.path.exists(cpp_lib))
         self.assertTrue(os.path.exists(rust_lib))
 
