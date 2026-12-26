@@ -7,42 +7,34 @@ on:
     branches: [ main ]
 
 jobs:
-  rust-and-protocol:
+  pc-background-and-protocol:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build and test native-cpp
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run Python PC host unit & protocol tests
         run: |
-          cmake -S native-cpp -B native-cpp/build
-          cmake --build native-cpp/build --config Release
-          native-cpp\build\Release\native_cpp_test.exe
-      - name: Setup Rust
-        uses: dtolnay/rust-toolchain@stable
-      - name: Build Rust staticlib and run Rust unit & integration tests
-        working-directory: core-rust
-        env:
-          RUSTFLAGS: -L native=${{ github.workspace }}\native-cpp\build\Release
-        run: |
-          cargo build --release -p nexus-engine
-          cargo test --workspace
-      - name: Build Windows desktop executables
-        run: |
-          cmake -S windows -B windows/build
-          cmake --build windows/build --config Release
-      - name: Run Python protocol and binary verification
-        run: python tests/protocol_cross_verify.py --ci
+          python pc-background/test_bg_host.py
+          python tests/protocol_cross_verify.py --ci
 
-  android-build:
+  flutter-android-app:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
-      - uses: gradle/actions/setup-gradle@v4
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
         with:
-          gradle-version: 9.3.1
-      - name: Run Android unit tests and build Debug APK
-        working-directory: android
-        run: gradle testDebugUnitTest assembleDebug --no-daemon
+          channel: stable
+          cache: true
+      - name: Analyze, test, and build Flutter Android APK
+        working-directory: flutter_app
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+          flutter build apk --release

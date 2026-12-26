@@ -1,1 +1,0 @@
--keep class com.nexus.gamebridge.nativebridge.NativeBridge { *; }

@@ -13,6 +13,9 @@ if (!(Test-Path $adb)) {
 Write-Host "Configured ADB reverse tcp:48722 -> tcp:48722 for offline USB wired controller mode." -ForegroundColor Green
 if ($InstallApk) {
     $apk = "$Root\releases\NexusGameBridge-release.apk"
-    if (!(Test-Path $apk)) { $apk = "$Root\releases\NexusGameBridge-debug.apk" }
+    if (!(Test-Path $apk)) {
+        Write-Error "Release APK not found at $apk"
+        exit 1
+    }
     & $adb install -r $apk
 }

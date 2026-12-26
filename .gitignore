@@ -1,13 +1,13 @@
 # Build & Intermediate Outputs
-core-rust/target/
-core-rust/.cargo/config.toml
-native-cpp/build/
-windows/build/
-android/.gradle/
-android/app/build/
-android/build/
-android/local.properties
-android/nexus-release.jks
+flutter_app/.dart_tool/
+flutter_app/build/
+flutter_app/android/.gradle/
+flutter_app/android/local.properties
+flutter_app/*.iml
+pc-background/.state/
+*.jks
+*.keystore
+key.properties
 releases/offline-bundle/
 releases/*.exe
 releases/*.apk

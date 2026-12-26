@@ -77,65 +77,39 @@ class NexusProtocolVerificationTests(unittest.TestCase):
         self.assertEqual(rx, 32767)
         self.assertEqual(ry, 0)
 
-    def test_windows_and_rust_artifacts_exist_and_valid(self):
-        exe_main = os.path.join(ROOT, "windows", "build", "nexus-gamebridge.exe")
-        if not os.path.exists(exe_main):
-            exe_main = os.path.join(ROOT, "windows", "build", "Release", "nexus-gamebridge.exe")
-        exe_test = os.path.join(ROOT, "windows", "build", "nexus-controller-tester.exe")
-        if not os.path.exists(exe_test):
-            exe_test = os.path.join(ROOT, "windows", "build", "Release", "nexus-controller-tester.exe")
+    def test_zero_exe_pc_background_host_present(self):
+        bg_dir = os.path.join(ROOT, "pc-background")
+        for fname in [
+            "nexus_bg_host.py",
+            "nexus_bg_host.pyw",
+            "nxgb_protocol.py",
+            "controller_mapper.py",
+            "vigem_ctypes.py",
+            "setup-pc.ps1",
+            "start-background.ps1",
+            "stop-background.ps1",
+            "status-background.ps1",
+        ]:
+            self.assertTrue(os.path.exists(os.path.join(bg_dir, fname)), f"Missing {fname}")
 
-        cpp_lib = os.path.join(ROOT, "native-cpp", "build", "libnexus_win_native.a")
-        if not os.path.exists(cpp_lib):
-            cpp_lib = os.path.join(ROOT, "native-cpp", "build", "Release", "nexus_win_native.lib")
-        rust_lib = os.path.join(ROOT, "core-rust", "target", "release", "libnexus_engine.a")
-        if not os.path.exists(rust_lib):
-            rust_lib = os.path.join(ROOT, "core-rust", "target", "release", "nexus_engine.lib")
-
-        for path in [exe_main, exe_test]:
-            self.assertTrue(os.path.exists(path), f"Missing {path}")
-            with open(path, "rb") as f:
-                data = f.read()
-            self.assertEqual(data[:2], b"MZ")
-            self.assertNotIn(b"libwinpthread-1.dll", data, f"Dynamic libwinpthread dependency found in {path}")
-            self.assertNotIn(b"libstdc++-6.dll", data, f"Dynamic libstdc++ dependency found in {path}")
-        self.assertTrue(os.path.exists(cpp_lib))
-        self.assertTrue(os.path.exists(rust_lib))
-
-    def test_android_apks_and_jni_abis_valid(self):
-        for abi in ["arm64-v8a", "armeabi-v7a", "x86_64"]:
-            so = os.path.join(ROOT, "android", "app", "src", "main", "jniLibs", abi, "libnexus_android_jni.so")
-            self.assertTrue(os.path.exists(so), f"Missing {so}")
-            with open(so, "rb") as f:
-                self.assertEqual(f.read(4), b"\x7fELF")
-
+    def test_flutter_release_apk_valid(self):
         if CI_MODE:
             return
-        for apk_name in ["NexusGameBridge-debug.apk", "NexusGameBridge-release.apk"]:
-            apk_path = os.path.join(ROOT, "releases", apk_name)
-            self.assertTrue(os.path.exists(apk_path), f"Missing {apk_path}")
-            with zipfile.ZipFile(apk_path, "r") as z:
-                names = set(z.namelist())
-                self.assertIn("AndroidManifest.xml", names)
-                self.assertIn("classes.dex", names)
-                self.assertIn("lib/arm64-v8a/libnexus_android_jni.so", names)
-                self.assertIn("lib/armeabi-v7a/libnexus_android_jni.so", names)
+        apk_path = os.path.join(ROOT, "releases", "NexusGameBridge-release.apk")
+        self.assertTrue(os.path.exists(apk_path), f"Missing {apk_path}")
+        with zipfile.ZipFile(apk_path, "r") as z:
+            names = set(z.namelist())
+            self.assertIn("AndroidManifest.xml", names)
+            self.assertIn("classes.dex", names)
+            self.assertTrue(any(n.endswith("libflutter.so") for n in names), "Missing Flutter runtime")
 
-    def test_releases_installer_and_offline_bundle_present(self):
+    def test_vigembus_driver_present(self):
         drv = os.path.join(ROOT, "drivers", "vigembus", "ViGEmBus_1.22.0_x64_x86_arm64.exe")
         lic = os.path.join(ROOT, "drivers", "vigembus", "LICENSE")
         self.assertTrue(os.path.exists(drv))
         self.assertTrue(os.path.exists(lic))
         with open(lic, "r", encoding="utf-8") as f:
             self.assertIn("BSD 3-Clause License", f.read())
-        if CI_MODE:
-            return
-        setup_exe = os.path.join(ROOT, "releases", "NexusGameBridge-Setup-1.0.0.exe")
-        bundle_zip = os.path.join(ROOT, "releases", "NexusGameBridge-Offline-Portable-1.0.0.zip")
-        for p in [setup_exe, bundle_zip]:
-            self.assertTrue(os.path.exists(p), f"Missing {p}")
-        with open(setup_exe, "rb") as f:
-            self.assertEqual(f.read(2), b"MZ")
 
 
 if __name__ == "__main__":
